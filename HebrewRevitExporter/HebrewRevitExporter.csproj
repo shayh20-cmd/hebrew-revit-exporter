@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!--
+      net48          → Revit 2023 / 2024
+      net8.0-windows → Revit 2025 / 2026 / 2027
+    -->
+    <TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
+    <UseWpf>true</UseWpf>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>HebrewRevitExporter</AssemblyName>
+    <RootNamespace>HebrewRevitExporter</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Configurations>Debug;Release</Configurations>
+    <Platforms>x64</Platforms>
+    <Company>Hebrew Revit Exporter</Company>
+    <Product>Hebrew Revit Exporter</Product>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <NoWarn>CA1416</NoWarn>
+  </PropertyGroup>
+
+  <!--
+    ── Revit SDK reference paths ──────────────────────────────────────────────
+    Adjust these paths if Revit is installed in a non-default location.
+    net48       → uses Revit 2024 API (also compatible with Revit 2023)
+    net8.0-win  → uses Revit 2025 API (also compatible with Revit 2026/2027)
+  -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net48'">
+    <RevitDir>C:\Program Files\Autodesk\Revit 2024</RevitDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <RevitDir>C:\Program Files\Autodesk\Revit 2026</RevitDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="RevitAPI" Private="False">
+      <HintPath>$(RevitDir)\RevitAPI.dll</HintPath>
+    </Reference>
+    <Reference Include="RevitAPIUI" Private="False">
+      <HintPath>$(RevitDir)\RevitAPIUI.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 1.50 targets netstandard2.0 — works on net48 AND net8 with no conflicting dependencies -->
+    <PackageReference Include="PDFsharp" Version="1.50.5147" NoWarn="NU1701" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+</Project>

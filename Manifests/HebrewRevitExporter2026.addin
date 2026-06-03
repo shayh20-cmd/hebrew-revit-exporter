@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>Hebrew Revit Exporter</Name>
+    <Assembly>HebrewRevitExporter\net8.0-windows\HebrewRevitExporter.dll</Assembly>
+    <AddInId>F1A2B3C4-D5E6-F7A8-B9C0-D1E2F3A4B5C6</AddInId>
+    <FullClassName>HebrewRevitExporter.App</FullClassName>
+    <VendorId>HebExport</VendorId>
+    <VendorDescription>Hebrew Revit Exporter — fixes Hebrew text in PDF/DWG/DWF exports</VendorDescription>
+  </AddIn>
+</RevitAddIns>

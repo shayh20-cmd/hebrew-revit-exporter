@@ -1,0 +1,379 @@
+<Window x:Class="HebrewRevitExporter.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hebrew Revit Exporter — ייצוא עברית"
+        Width="960" Height="680"
+        MinWidth="720" MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize">
+
+    <Window.Resources>
+
+        <!-- Buttons -->
+        <Style x:Key="PrimaryBtn" TargetType="Button">
+            <Setter Property="Background"   Value="#0078D4"/>
+            <Setter Property="Foreground"   Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding"      Value="14,0"/>
+            <Setter Property="FontSize"     Value="13"/>
+            <Setter Property="Cursor"       Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="3" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#006CBF"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#A0C4E8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryBtn" TargetType="Button">
+            <Setter Property="Background"      Value="#F0F0F0"/>
+            <Setter Property="Foreground"      Value="#333"/>
+            <Setter Property="BorderBrush"     Value="#CCC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding"         Value="10,0"/>
+            <Setter Property="FontSize"        Value="12"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+        </Style>
+
+        <!-- Labels -->
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize"     Value="11"/>
+            <Setter Property="Foreground"   Value="#555"/>
+            <Setter Property="Margin"       Value="0,6,0,2"/>
+        </Style>
+
+        <!-- GroupBox -->
+        <Style TargetType="GroupBox">
+            <Setter Property="Margin"        Value="0,0,0,8"/>
+            <Setter Property="Padding"       Value="8,6"/>
+            <Setter Property="BorderBrush"   Value="#D0D0D0"/>
+            <Setter Property="Foreground"    Value="#333"/>
+            <Setter Property="FontWeight"    Value="SemiBold"/>
+            <Setter Property="FontSize"      Value="12"/>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="42"/>   <!-- Header -->
+            <RowDefinition Height="*"/>    <!-- Content -->
+            <RowDefinition Height="Auto"/> <!-- Progress -->
+            <RowDefinition Height="52"/>   <!-- Footer -->
+        </Grid.RowDefinitions>
+
+        <!-- ── Header ──────────────────────────────────────────────────── -->
+        <Border Grid.Row="0" Background="#0078D4">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0">
+                <TextBlock Text="Hebrew Revit Exporter"
+                           Foreground="White" FontSize="15" FontWeight="SemiBold"
+                           VerticalAlignment="Center"/>
+                <TextBlock Text=" | ייצוא PDF · DWG · DWF עם תמיכה בעברית"
+                           Foreground="#BDE0FF" FontSize="12"
+                           VerticalAlignment="Center" Margin="8,0,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Main content ─────────────────────────────────────────────── -->
+        <Grid Grid.Row="1" Margin="10,8,10,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="290"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT: Sheet list ──────────────────────────────────────────── -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="Sheets / גיליונות"
+                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,6"/>
+
+                <!-- Search + Select buttons -->
+                <Grid Grid.Row="1" Margin="0,0,0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="SearchBox" Grid.Column="0"
+                             Padding="6,4" FontSize="12"
+                             BorderBrush="#CCC"
+                             TextChanged="SearchBox_TextChanged">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox">
+                                <Style.Triggers>
+                                    <Trigger Property="Text" Value="">
+                                        <Setter Property="Background">
+                                            <Setter.Value>
+                                                <VisualBrush Stretch="None" AlignmentX="Left" Opacity="0.45">
+                                                    <VisualBrush.Visual>
+                                                        <TextBlock Text="  Search sheets…" FontSize="12"
+                                                                   Foreground="#888" VerticalAlignment="Center"/>
+                                                    </VisualBrush.Visual>
+                                                </VisualBrush>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                    <Button Grid.Column="1" Content="Select All" Height="28"
+                            Margin="5,0,0,0" Click="SelectAll_Click"
+                            Style="{StaticResource SecondaryBtn}"/>
+                    <Button Grid.Column="2" Content="Clear" Height="28"
+                            Margin="4,0,0,0" Click="ClearAll_Click"
+                            Style="{StaticResource SecondaryBtn}"/>
+                </Grid>
+
+                <!-- Sheet ListView -->
+                <ListView x:Name="SheetListView" Grid.Row="2"
+                          BorderBrush="#DDD" BorderThickness="1"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                          FontSize="12">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Width="36">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                  Checked="Sheet_CheckChanged"
+                                                  Unchecked="Sheet_CheckChanged"
+                                                  HorizontalAlignment="Center"/>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                                <GridViewColumn.HeaderTemplate>
+                                    <DataTemplate>
+                                        <CheckBox x:Name="SelectAllHeader"
+                                                  Click="SelectAllHeader_Click"
+                                                  HorizontalAlignment="Center"/>
+                                    </DataTemplate>
+                                </GridViewColumn.HeaderTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Number" Width="80"
+                                            DisplayMemberBinding="{Binding SheetNumber}"/>
+                            <GridViewColumn Header="Sheet Name / שם גיליון" Width="300"
+                                            DisplayMemberBinding="{Binding SheetName}"/>
+                            <GridViewColumn Header="Size" Width="110"
+                                            DisplayMemberBinding="{Binding SizeDisplay}"/>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+
+                <!-- Sheet count summary -->
+                <TextBlock x:Name="SheetCountLabel" Grid.Row="3"
+                           FontSize="11" Foreground="#666" Margin="0,4,0,0"
+                           Text="0 sheets selected"/>
+            </Grid>
+
+            <!-- RIGHT: Settings panel ─────────────────────────────────────── -->
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+
+                    <!-- Export Formats -->
+                    <GroupBox Header="Export Formats / פורמטים">
+                        <StackPanel>
+                            <CheckBox x:Name="ChkPdf" IsChecked="True"
+                                      Checked="Format_Changed" Unchecked="Format_Changed"
+                                      FontSize="13" FontWeight="SemiBold" Foreground="#0078D4"
+                                      Margin="0,2">
+                                <CheckBox.Content>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="PDF"/>
+                                        <Border Background="#E3F2FF" CornerRadius="3"
+                                                Margin="6,0,0,0" Padding="4,1">
+                                            <TextBlock Text="Hebrew Fix ✓" FontSize="10"
+                                                       Foreground="#0078D4" FontWeight="Normal"/>
+                                        </Border>
+                                    </StackPanel>
+                                </CheckBox.Content>
+                            </CheckBox>
+                            <CheckBox x:Name="ChkDwg" Content="DWG"
+                                      Checked="Format_Changed" Unchecked="Format_Changed"
+                                      FontSize="13" Margin="0,2"/>
+                            <CheckBox x:Name="ChkDwf" Content="DWF"
+                                      Checked="Format_Changed" Unchecked="Format_Changed"
+                                      FontSize="13" Margin="0,2"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- PDF Settings -->
+                    <GroupBox x:Name="GrpPdf" Header="PDF Settings">
+                        <StackPanel>
+                            <TextBlock Text="PDF Mode:" Style="{StaticResource FieldLabel}"/>
+                            <RadioButton x:Name="RbModeImage" GroupName="PdfMode" IsChecked="True"
+                                         Content="Image PDF (perfect Hebrew, raster)"
+                                         Checked="PdfMode_Changed" FontSize="12" Margin="0,2"/>
+                            <RadioButton x:Name="RbModeVector" GroupName="PdfMode"
+                                         Content="Vector PDF (via Print, experimental)"
+                                         Checked="PdfMode_Changed" FontSize="12" Margin="0,2"/>
+
+                            <!-- Image-mode options -->
+                            <StackPanel x:Name="PnlImageOpts">
+                                <TextBlock Text="Resolution (DPI):" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="CmbDpi" SelectedIndex="1" FontSize="12">
+                                    <ComboBoxItem Content="150 DPI — Draft (faster)"/>
+                                    <ComboBoxItem Content="300 DPI — Recommended"/>
+                                    <ComboBoxItem Content="600 DPI — High quality (large files)"/>
+                                </ComboBox>
+
+                                <CheckBox x:Name="ChkMerge" Content="Merge all sheets into one PDF"
+                                          IsChecked="True" Margin="0,8,0,4" FontSize="12"
+                                          Checked="Merge_Changed" Unchecked="Merge_Changed"/>
+
+                                <StackPanel x:Name="PnlMergeName">
+                                    <TextBlock Text="Merged PDF filename:" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtMergedName" Text="Merged_Sheets"
+                                             Padding="5,3" FontSize="12" BorderBrush="#CCC"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Vector-mode notice -->
+                            <Border x:Name="PnlVectorInfo" Background="#FFF8E1" CornerRadius="3"
+                                    Padding="7,5" Margin="0,6,0,0" Visibility="Collapsed">
+                                <TextBlock TextWrapping="Wrap" FontSize="10" Foreground="#7A6000">
+                                    Vector PDF uses Windows' "Microsoft Print to PDF" driver.
+                                    Output is one PDF per sheet (no merge). Large paper sizes
+                                    (A1/A0) may require custom paper sizes in Windows.
+                                    Hebrew correctness depends on Revit's print pipeline.
+                                </TextBlock>
+                            </Border>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- DWG Settings -->
+                    <GroupBox x:Name="GrpDwg" Header="DWG Settings" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock Text="AutoCAD Version:" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="CmbDwgVer" SelectedIndex="2" FontSize="12">
+                                <ComboBoxItem Content="AutoCAD 2010 (R2010)" Tag="R2010"/>
+                                <ComboBoxItem Content="AutoCAD 2013 (R2013)" Tag="R2013"/>
+                                <ComboBoxItem Content="AutoCAD 2018 (R2018)" Tag="R2018"/>
+                            </ComboBox>
+                            <Border Background="#FFF8E1" CornerRadius="3" Margin="0,8,0,0" Padding="7,5">
+                                <TextBlock TextWrapping="Wrap" FontSize="10" Foreground="#7A6000">
+                                    DWG Hebrew support depends on Revit's export engine.
+                                    Use PDF for guaranteed Hebrew accuracy.
+                                </TextBlock>
+                            </Border>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- Output Folder -->
+                    <GroupBox Header="Output Folder / תיקיית פלט">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtFolder" Grid.Column="0"
+                                         IsReadOnly="True" Padding="5,3" FontSize="12"
+                                         Background="#F5F5F5" BorderBrush="#CCC"/>
+                                <Button Grid.Column="1" Content="Browse…" Height="26"
+                                        Margin="4,0,0,0" Click="BrowseFolder_Click"
+                                        Style="{StaticResource SecondaryBtn}"/>
+                            </Grid>
+
+                            <TextBlock Text="Filename template:" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="TxtTemplate" Text="{}{SheetNumber} - {SheetName}"
+                                     Padding="5,3" FontSize="12" BorderBrush="#CCC"/>
+                            <TextBlock Text="Variables: {SheetNumber}  {SheetName}"
+                                       FontSize="10" Foreground="#888" Margin="0,2,0,0"/>
+
+                            <CheckBox x:Name="ChkOpenAfter"
+                                      Content="Open folder after export"
+                                      IsChecked="True" Margin="0,8,0,0" FontSize="12"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- Profiles -->
+                    <GroupBox Header="Profiles / פרופילים">
+                        <StackPanel>
+                            <TextBlock Text="Load profile:" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="CmbProfiles" DisplayMemberPath="Name"
+                                      FontSize="12" Margin="0,0,0,6"
+                                      SelectionChanged="Profile_SelectionChanged"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtProfileName" Grid.Column="0"
+                                         Text="My Profile" Padding="5,3" FontSize="12"
+                                         BorderBrush="#CCC"/>
+                                <Button Grid.Column="1" Content="Save" Height="26"
+                                        Margin="4,0,0,0" Click="SaveProfile_Click"
+                                        Style="{StaticResource SecondaryBtn}"/>
+                                <Button Grid.Column="2" Content="Delete" Height="26"
+                                        Margin="4,0,0,0" Click="DeleteProfile_Click"
+                                        Style="{StaticResource SecondaryBtn}"/>
+                            </Grid>
+                        </StackPanel>
+                    </GroupBox>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- ── Progress area ──────────────────────────────────────────────── -->
+        <Border Grid.Row="2" Background="#F7F7F7"
+                BorderBrush="#E0E0E0" BorderThickness="0,1,0,0" Padding="12,6">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition/>
+                    <RowDefinition Height="8"/>
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="TxtStatus" Grid.Row="0"
+                           FontSize="12" Foreground="#444"
+                           Text="Ready — select sheets and click Export."/>
+                <ProgressBar x:Name="ProgressBar" Grid.Row="1"
+                             Value="0" Maximum="100"
+                             Foreground="#0078D4" Background="#DDD"
+                             Margin="0,2,0,0"/>
+            </Grid>
+        </Border>
+
+        <!-- ── Footer ──────────────────────────────────────────────────────── -->
+        <Border Grid.Row="3" Background="White"
+                BorderBrush="#E0E0E0" BorderThickness="0,1,0,0">
+            <Grid Margin="12,0">
+                <TextBlock x:Name="SelCountLabel"
+                           VerticalAlignment="Center" FontSize="12" Foreground="#666"
+                           Text="0 sheets selected"/>
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button x:Name="BtnExport" Content="Export / ייצוא"
+                            Style="{StaticResource PrimaryBtn}"
+                            Height="36" MinWidth="130"
+                            Click="Export_Click" Margin="0,0,10,0"/>
+                    <Button Content="Close"
+                            Style="{StaticResource SecondaryBtn}"
+                            Height="36" MinWidth="70"
+                            Click="Close_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>
